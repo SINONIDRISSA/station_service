@@ -13,19 +13,22 @@ return new class extends Migration
     {
         Schema::create('affecter_cuve_pompe_mode_de_paiment', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
-            $table->foreign('cuve_id')->references('id')->on('cuves')->cascadeOnDelete();
-            $table->foreign('pompe_id')->references('id')->on('pompes')->cascadeOnDelete();
-            $table->foreign('equipe_id')->references('id')->on('equipes')->cascadeOnDelete();
-            $table->foreign('modeDePaiment_id')->references('id')->on('mode_de_paiements')->cascadeOnDelete();
+
+            $table->Uuid('user_id')->nullable();
+            $table->Uuid('cuve_id')->nullable();
+            $table->Uuid('pompe_id')->nullable();
+            $table->Uuid('equipe_id')->nullable();
+            $table->Uuid('mode_de_paiement_id')->nullable();
+
             $table->string('affecter_id');
             $table->string('dateBranchement');
             $table->string('prixVenteCourant');
-            $table->decimal('prix_subvention_etat',12,5);
+            $table->decimal('prix_subvention_etat', 12, 5);
             $table->string('dateFinSubventionEtat');
             $table->string('quantiteTotaleVendue');
             $table->string('index_debut');
             $table->string('index_fin');
+
             $table->timestamps();
         });
     }

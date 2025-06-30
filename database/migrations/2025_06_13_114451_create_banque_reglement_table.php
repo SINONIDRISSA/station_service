@@ -13,13 +13,18 @@ return new class extends Migration
     {
         Schema::create('banque_reglement', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
-            $table->foreign('reglement_id')->references('id')->on('reglements')->cascadeOnDelete();
-            $table->foreign('banque_id')->references('id')->on('banques')->cascadeOnDelete();
+
+            // Clés étrangères avec cascade
+            $table->Uuid('user_id')->nullable()->constrained()->onDelete('cascade');
+            $table->Uuid('reglement_id')->nullable()->constrained()->onDelete('cascade');
+            $table->Uuid('banque_id')->nullable()->constrained()->onDelete('cascade');
+
+            // Autres champs
             $table->string('cuve_pompe_modeDePaiment_affecter_vente_id')->nullable();
             $table->string('dateVersement')->nullable();
-            $table->decimal('MontantVerse',12,5)->nullable();
+            $table->decimal('MontantVerse', 12, 5)->nullable();
             $table->string('actif')->nullable();
+
             $table->timestamps();
         });
     }

@@ -13,14 +13,18 @@ return new class extends Migration
     {
         Schema::create('reglements', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
-            $table->string('montantTotal');
-            $table->string('montantDefinitif');
-            $table->string('montantLivraison');
-            $table->string('preuve');
-            $table->string('nature');
-            $table->string('remise');
-            $table->string('actif');
+
+            $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
+
+            $table->decimal('montantTotal', 12, 5);
+            $table->decimal('montantDefinitif', 12, 5);
+            $table->decimal('montantLivraison', 12, 5);
+
+            $table->string('preuve')->nullable(); // justificatif, reçu, etc.
+            $table->string('nature');             // ex : espèce, virement, etc.
+            $table->string('remise')->nullable(); // % ou montant remis
+            $table->string('actif')->default('oui');
+
             $table->timestamps();
         });
     }

@@ -13,16 +13,19 @@ return new class extends Migration
     {
         Schema::create('equipe_pompe_pompiste', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
-            $table->foreign('pompiste_id')->references('id')->on('pompistes')->cascadeOnDelete();
-            $table->foreign('pompe_id')->references('id')->on('pompes')->cascadeOnDelete();
-            $table->foreign('equipe_id')->references('id')->on('equipes')->cascadeOnDelete();
+
+            $table->Uuid('user_id')->nullable();
+            $table->Uuid('pompiste_id')->nullable();
+            $table->Uuid('pompe_id')->nullable();
+            $table->Uuid('equipe_id')->nullable();
+
             $table->string('affectationDateDebutA');
             $table->string('affectationDateFin');
             $table->string('affectationActif');
             $table->string('affectationIndexArrivee');
             $table->string('affectationIndexDepart');
             $table->string('affectationEtatComplet');
+
             $table->timestamps();
         });
     }

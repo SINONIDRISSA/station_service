@@ -13,17 +13,17 @@ return new class extends Migration
     {
         Schema::create('fournisseur_livraison_produit_reglment', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
-            $table->foreign('fournisseur_id')->references('id')->on('fournisseurs')->cascadeOnDelete();
-            $table->foreign('produit_id')->references('id')->on('produits')->cascadeOnDelete();
+            $table->foreignUuid('user_id')->nullable()->constrained()->onDelete('cascade');
+            $table->foreignUuid('fournisseur_id')->nullable()->constrained()->onDelete('cascade');
+            $table->foreignUuid('produit_id')->nullable()->constrained()->onDelete('cascade');
             $table->string('livraison_id')->nullable();
             $table->string('reglement_id')->nullable();
             $table->string('dateCommande')->nullable();
-            $table->decimal('quantiteCommande',12,5)->nullable();
-            $table->decimal('quantiteLivraison',12,5)->nullable();
+            $table->decimal('quantiteCommande', 12, 5)->nullable();
+            $table->decimal('quantiteLivraison', 12, 5)->nullable();
             $table->string('dateLivraison')->nullable();
-            $table->decimal('PrixLivraison',12,5)->nullable();
-            $table->string('etatCommande')->nullble();
+            $table->decimal('PrixLivraison', 12, 5)->nullable();
+            $table->string('etatCommande');
             $table->string('etatLivraison')->nullable();
             $table->string('etatResolu')->nullable();
             $table->string('numeroCommande')->nullable();

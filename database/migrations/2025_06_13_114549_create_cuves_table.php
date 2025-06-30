@@ -13,7 +13,9 @@ return new class extends Migration
     {
         Schema::create('cuves', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->uuid('user_id')->nullable();
             $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
+            $table->uuid('produit_id')->nullable();
             $table->foreign('produit_id')->references('id')->on('produits')->cascadeOnDelete();
             $table->string('nom')->nullable();
             $table->string('numero')->nullable();

@@ -11,20 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('produits', function (Blueprint $table) {
+        Schema::create('categories', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->uuid('user_id')->nullable();
             $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
-            $table->foreign('categorie_id')->references('id')->on('categories')->cascadeOnDelete();
             $table->string('nom');
-            $table->string('code');
-            $table->string('image');
-            $table->string('type')->nullable();
-            $table->string('prixUnitaire');
-            $table->string('prixAchat');
-            $table->string('prixVente');
-            $table->string('stockMinimum');
-            $table->string('margePourcentage');
-            $table->string('stockMaximum');
             $table->string('actif');
             $table->timestamps();
         });
@@ -35,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('produits');
+        Schema::dropIfExists('categories');
     }
 };

@@ -13,16 +13,17 @@ return new class extends Migration
     {
         Schema::create('fournisseurs', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
-            $table->string('nom')->nullable();
-            $table->string('prenom')->nullable();
-            $table->string('raisonsociale')->nullable();
-            $table->string('type')->nullable();
-            $table->string('adresse');
-            $table->string('telephone');
-            $table->string('image')->nullable();
-            $table->string('actif');
-            $table->timestamps();
+             $table->uuid('user_id')->nullable();
+             $table->string('nom')->nullable();
+             $table->string('prenom')->nullable();
+             $table->string('raisonsociale')->nullable();
+             $table->string('type')->nullable();
+             $table->string('adresse');
+             $table->string('telephone');
+             $table->string('image')->nullable();
+             $table->string('actif');
+             $table->timestamps();
+             $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
         });
     }
 

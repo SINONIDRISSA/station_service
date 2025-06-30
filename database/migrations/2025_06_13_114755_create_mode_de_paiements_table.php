@@ -13,10 +13,15 @@ return new class extends Migration
     {
         Schema::create('mode_de_paiements', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
+
+            // Clé étrangère vers users
+            $table->foreignUuid('user_id')->nullable()->constrained()->onDelete('cascade');
+
+            // Colonnes métiers
             $table->string('modeDePaiement_nom');
             $table->string('modeDePaiement_type');
             $table->string('actif');
+
             $table->timestamps();
         });
     }

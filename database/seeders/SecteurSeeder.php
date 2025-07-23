@@ -13,7 +13,7 @@ class SecteurSeeder extends Seeder
      */
     public function run(): void
     {
-        Secteur::truncate();
+        Secteur::query()->delete();
 
         Secteur::create([
             'creatore_user_id'=>1,

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Role;
+use App\Models\RoleUser;
 use App\Models\Banque;
 use App\Models\Beneficiaire;
 use App\Models\Categorie;
@@ -18,14 +19,33 @@ use App\Models\Reglement;
 use App\Models\Secteur;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasUuids;
+
+    /**
+     * The "booted" method of the model.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            // Si user_creator_id n'est pas défini, utiliser l'utilisateur connecté ou 1 par défaut
+            if (empty($user->user_creator_id)) {
+                $authUser = Auth::user();
+                $user->user_creator_id = $authUser ? $authUser->id : '1';
+            }
+        });
+    }
 
     /**
      * The attributes that are mass assignable.
@@ -33,9 +53,10 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
+        'user_creator_id',
+        'secteur_id',
         'name',
         'email',
-        'password',
         'firstname',
         'telephone',
         'sexe',
@@ -71,7 +92,8 @@ class User extends Authenticatable
 
     public function roles()
     {
-        return $this->belongsToMany(Role::class);
+        return $this->belongsToMany(Role::class, 'role_user', 'user_id', 'role_id')
+            ->withTimestamps();
     }
 
     public function banques()
@@ -140,5 +162,52 @@ class User extends Authenticatable
 
     public function secteur(){
         return $this->belongsTo(Secteur::class,'secteur_id');
+    }
+
+    /**
+     * Détermine si l'utilisateur peut accéder au panel Filament
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        // Vérifier si l'utilisateur est actif
+        if ($this->actif !== '1') {
+            return false;
+        }
+
+        // Rôles autorisés à accéder au panel admin
+        $allowedRoles = ['superadmin', 'administrateur', 'gerant', 'comptable', 'partenaire'];
+
+        // Utiliser une requête directe pour éviter les problèmes de récursion
+        return DB::table('role_user')
+            ->join('roles', 'roles.id', '=', 'role_user.role_id')
+            ->where('role_user.user_id', $this->id)
+            ->whereIn('roles.name', $allowedRoles)
+            ->exists();
+    }
+
+    /**
+     * Vérifier si l'utilisateur a un rôle spécifique
+     */
+    public function hasRole(string $roleName): bool
+    {
+        // Utiliser une requête directe pour éviter les problèmes de récursion
+        return DB::table('role_user')
+            ->join('roles', 'roles.id', '=', 'role_user.role_id')
+            ->where('role_user.user_id', $this->id)
+            ->where('roles.name', $roleName)
+            ->exists();
+    }
+
+    /**
+     * Vérifier si l'utilisateur a l'un des rôles spécifiés
+     */
+    public function hasAnyRole(array $roleNames): bool
+    {
+        // Utiliser une requête directe pour éviter les problèmes de récursion
+        return DB::table('role_user')
+            ->join('roles', 'roles.id', '=', 'role_user.role_id')
+            ->where('role_user.user_id', $this->id)
+            ->whereIn('roles.name', $roleNames)
+            ->exists();
     }
 }

@@ -3,16 +3,17 @@
 namespace App\Models;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Secteur extends Model
 {
     /** @use HasFactory<\Database\Factories\SecteurFactory> */
-    use HasFactory;
+    use HasFactory, HasUuids;
 
     protected $fillable = [
-        'user_id',
+        'creatore_user_id',
         'nom',
         'actif'
     ];

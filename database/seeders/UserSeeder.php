@@ -16,8 +16,8 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::truncate();
-        DB::table('role_user')->truncate();
+        User::query()->delete();
+        DB::table('role_user')->delete();
         $superadmin = User::create([
             'user_creator_id' => 1,
             'secteur_id' => 1,
@@ -40,12 +40,12 @@ class UserSeeder extends Seeder
             'name' => 'KABORE',
             'firstname' => 'Augustine',
             'birthdate' =>NULL,
-            'phone' => '23524163',
+            'telephone' => '23524163',
             'image' => NULL,
             'sexe' => 'feminin',
             'online' => 'non',
             'email' => 'kabore@kabore.com',
-            'worked' => '1',
+            'actif' => '1',
             'password' => Hash::make('password')
         ]);
 

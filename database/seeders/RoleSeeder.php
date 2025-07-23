@@ -13,7 +13,7 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        Role::truncate();
+        Role::query()->delete();
 
         Role::create([
             'name'=>'superadmin',

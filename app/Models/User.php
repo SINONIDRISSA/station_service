@@ -55,6 +55,7 @@ class User extends Authenticatable implements FilamentUser
     protected $fillable = [
         'user_creator_id',
         'secteur_id',
+        'station_id',
         'name',
         'email',
         'firstname',
@@ -64,6 +65,9 @@ class User extends Authenticatable implements FilamentUser
         'image',
         'online',
         'actif',
+        'type_utilisateur',
+        'equipe_id',
+        'numero_pompiste',
         'password'
     ];
 
@@ -90,9 +94,16 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
+    // Relations
+    public function station()
+    {
+        return $this->belongsTo(Station::class);
+    }
+
     public function roles()
     {
         return $this->belongsToMany(Role::class, 'role_user', 'user_id', 'role_id')
+            ->using(RoleUser::class)
             ->withTimestamps();
     }
 
@@ -169,6 +180,11 @@ class User extends Authenticatable implements FilamentUser
      */
     public function canAccessPanel(Panel $panel): bool
     {
+        // Les pompistes n'ont pas accès au panel admin
+        if ($this->isPompiste()) {
+            return false;
+        }
+
         // Vérifier si l'utilisateur est actif
         if ($this->actif !== '1') {
             return false;
@@ -209,5 +225,58 @@ class User extends Authenticatable implements FilamentUser
             ->where('role_user.user_id', $this->id)
             ->whereIn('roles.name', $roleNames)
             ->exists();
+    }
+
+    // Relations pour pompistes
+    public function equipe()
+    {
+        return $this->belongsTo(Equipe::class);
+    }
+
+    public function indexPompes()
+    {
+        return $this->hasMany(IndexPompe::class, 'pompiste_id');
+    }
+
+    public function ventes()
+    {
+        return $this->hasMany(Vente::class, 'pompiste_id');
+    }
+
+    public function ventesValidees()
+    {
+        return $this->hasMany(Vente::class, 'validee_par');
+    }
+
+    // Scopes pour types d'utilisateurs
+    public function scopePompistes($query)
+    {
+        return $query->where('type_utilisateur', 'pompiste');
+    }
+
+    public function scopeGerants($query)
+    {
+        return $query->where('type_utilisateur', 'gerant');
+    }
+
+    public function scopeAdmins($query)
+    {
+        return $query->where('type_utilisateur', 'admin');
+    }
+
+    // Méthodes utilitaires
+    public function isPompiste()
+    {
+        return $this->type_utilisateur === 'pompiste';
+    }
+
+    public function isGerant()
+    {
+        return $this->type_utilisateur === 'gerant';
+    }
+
+    public function isAdmin()
+    {
+        return $this->type_utilisateur === 'admin';
     }
 }

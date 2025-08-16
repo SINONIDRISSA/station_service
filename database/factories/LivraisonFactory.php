@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -16,8 +17,13 @@ class LivraisonFactory extends Factory
      */
     public function definition(): array
     {
+        $numero = $this->faker->unique()->numberBetween(100, 9999);
+
         return [
-            //
+            'user_id' => User::first()->id ?? User::factory(),
+            'bonDeLivraison' => 'BL-' . now()->year . '-' . str_pad($numero, 3, '0', STR_PAD_LEFT),
+            'bonDeReception' => 'BR-' . now()->year . '-' . str_pad($numero, 3, '0', STR_PAD_LEFT),
+            'numeroCommande' => 'CMD-' . now()->year . '-' . str_pad($numero, 3, '0', STR_PAD_LEFT),
         ];
     }
 }

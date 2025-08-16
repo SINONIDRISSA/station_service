@@ -5,11 +5,12 @@ namespace App\Models;
 use App\Models\FournisseurLivraisonProduitReglement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 class Livraison extends Model
 {
     /** @use HasFactory<\Database\Factories\LivraisonFactory> */
-    use HasFactory;
+    use HasFactory, HasUuids;
 
     protected $fillable = [
         'user_id',

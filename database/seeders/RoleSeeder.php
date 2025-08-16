@@ -16,15 +16,35 @@ class RoleSeeder extends Seeder
         Role::query()->delete();
 
         Role::create([
-            'name'=>'superadmin',
-            'description' =>'compte super administrateur'
+            'name' => 'superadmin',
+            'description' => 'Compte super administrateur',
+            'actif' => 'actif'
         ]);
 
+        Role::create([
+            'name' => 'administrateur',
+            'description' => 'Compte administrateur',
+            'actif' => 'actif'
+        ]);
+
+        Role::create([
+            'name' => 'gestionnaire',
+            'description' => 'Compte gestionnaire',
+            'actif' => 'actif'
+        ]);
+
+        Role::create([
+            'name' => 'operateur',
+            'description' => 'Compte opérateur',
+            'actif' => 'actif'
+        ]);
 
         Role::create([
             'name' => 'gerant',
-            'description' => 'compte gérant'
+            'description' => 'Compte gérant',
+            'actif' => 'actif'
         ]);
 
+        $this->command->info('✅ Rôles créés avec succès !');
     }
 }

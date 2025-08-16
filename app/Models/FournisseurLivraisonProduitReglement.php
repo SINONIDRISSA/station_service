@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 class FournisseurLivraisonProduitReglement extends Model
 {
-     protected $table = 'fournisseur_livraison_produit_reglment';
+    use HasUuids;
+
+    protected $table = 'fournisseur_livraison_produit_reglment';
 
     protected $fillable = [
         'user_id',

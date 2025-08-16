@@ -4,13 +4,14 @@ namespace App\Models;
 
 use App\Models\BanqueBeneficiareDepenseReglement;
 use App\Models\Reglement;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Banque extends Model
 {
     /** @use HasFactory<\Database\Factories\BanqueFactory> */
-    use HasFactory;
+    use HasFactory, HasUuids;
 
     protected $fillable = [
         'user_id',

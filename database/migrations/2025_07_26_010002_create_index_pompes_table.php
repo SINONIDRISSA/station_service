@@ -15,6 +15,8 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('pompe_id');
             $table->foreign('pompe_id')->references('id')->on('pompes')->cascadeOnDelete();
+            $table->uuid('cuve_id')->nullable()->index();
+            $table->foreign('cuve_id')->references('id')->on('cuves')->nullOnDelete();
             $table->uuid('pompiste_id');
             $table->foreign('pompiste_id')->references('id')->on('users')->cascadeOnDelete();
             $table->uuid('equipe_id');
@@ -34,6 +36,7 @@ return new class extends Migration
 
             // Index pour optimiser les requêtes
             $table->index(['pompe_id', 'date_service']);
+            $table->index(['cuve_id', 'date_service']);
             $table->index(['pompiste_id', 'date_service']);
             $table->index(['equipe_id', 'date_service']);
         });

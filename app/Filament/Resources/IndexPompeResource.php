@@ -13,10 +13,8 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 use Filament\Forms\Components\Section;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TimePicker;
@@ -27,9 +25,9 @@ class IndexPompeResource extends Resource
 {
     protected static ?string $model = IndexPompe::class;
     protected static ?string $navigationIcon = 'heroicon-o-calculator';
-    protected static ?string $navigationLabel = 'Index Pompes';
-    protected static ?string $modelLabel = 'Index Pompe';
-    protected static ?string $pluralModelLabel = 'Index Pompes';
+    protected static ?string $navigationLabel = 'Ventes journalières';
+    protected static ?string $modelLabel = 'Ventes journalières';
+    protected static ?string $pluralModelLabel = 'Ventes journalières';
     protected static ?string $navigationGroup = 'Gestion des Ventes';
     protected static ?int $navigationSort = 1;
 
@@ -39,19 +37,36 @@ class IndexPompeResource extends Resource
             ->schema([
                 Section::make('Service Info')
                     ->schema([
+                        // VERSION ULTRA SIMPLE - PAS DE PRELOAD
                         Select::make('pompe_id')
                             ->label('Pompe')
-                            ->options(fn () => DB::table('pompes')->limit(10)->pluck('nom', 'id'))
+                            ->relationship('pompe', 'nom')
+                            ->searchable()
                             ->required(),
 
+                        Select::make('cuve_id')
+                            ->label('Cuve concernée')
+                            ->relationship('cuve', 'nom')
+                            ->searchable()
+                            ->required(),
+
+                        TextInput::make('niveau_cuve')
+                            ->label('Niveau cuve (litres)')
+                            ->numeric()
+                            ->required(),
+
+                        // APPROCHE SIMPLE POUR POMPISTE
                         Select::make('pompiste_id')
                             ->label('Pompiste')
-                            ->options(fn () => DB::table('users')->where('type_utilisateur', 'pompiste')->limit(10)->pluck('name', 'id'))
+                            ->relationship('pompiste', 'name')
+                            ->searchable()
                             ->required(),
 
+                        // APPROCHE SIMPLE POUR EQUIPE
                         Select::make('equipe_id')
                             ->label('Équipe')
-                            ->options(fn () => DB::table('equipes')->where('actif', 'actif')->pluck('nom', 'id'))
+                            ->relationship('equipe', 'nom')
+                            ->searchable()
                             ->required(),
 
                         DatePicker::make('date_service')
@@ -76,7 +91,7 @@ class IndexPompeResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->query(IndexPompe::query()->with(['pompe', 'pompiste', 'equipe', 'nouveauValidateur'])->limit(50))
+            // VERSION SIMPLE - PAS DE QUERY CUSTOM
             ->columns([
                 TextColumn::make('date_service')
                     ->label('Date')
@@ -104,7 +119,7 @@ class IndexPompeResource extends Resource
                 TextColumn::make('litres_vendus')
                     ->label('Litres')
                     ->suffix(' L')
-                    ->numeric(decimalPlaces: 3)
+                    ->numeric(decimalPlaces: 2)
                     ->placeholder('-'),
 
                 TextColumn::make('recette_theorique')
@@ -134,54 +149,15 @@ class IndexPompeResource extends Resource
                         'suspendu' => 'danger',
                         default => 'gray',
                     }),
-
-                TextColumn::make('statut_validation')
-                    ->label('Validation')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'en_attente' => 'gray',
-                        'valide' => 'success',
-                        'en_revision' => 'warning',
-                        'rejete' => 'danger',
-                        default => 'gray',
-                    })
-                    ->placeholder('En attente'),
-
-                TextColumn::make('nouveauValidateur.name')
-                    ->label('Validé par')
-                    ->placeholder('Non validé')
-                    ->size('sm'),
-
-                TextColumn::make('heure_validation')
-                    ->label('Validé le')
-                    ->dateTime('d/m H:i')
-                    ->placeholder('Non validé')
-                    ->size('sm'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('statut')
-                    ->options([
-                        'en_cours' => 'En cours',
-                        'termine' => 'Terminé',
-                        'suspendu' => 'Suspendu',
-                    ]),
-                Tables\Filters\SelectFilter::make('statut_validation')
-                    ->options([
-                        'en_attente' => 'En attente',
-                        'valide' => 'Validé',
-                        'en_revision' => 'En révision',
-                        'rejete' => 'Rejeté',
-                    ]),
-                Tables\Filters\Filter::make('ecarts_importants')
-                    ->label('Écarts > 50 CFA')
-                    ->query(fn (Builder $query): Builder => $query->whereRaw('ABS(ecart_recette) > 50')),
                 Tables\Filters\Filter::make('date_aujourdhui')
                     ->label("Aujourd'hui")
                     ->query(fn (Builder $query): Builder => $query->whereDate('date_service', today()))
                     ->default(),
             ])
             ->defaultSort('date_service', 'desc')
-            ->defaultPaginationPageOption(25)
+            ->defaultPaginationPageOption(10) // ENCORE MOINS
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),

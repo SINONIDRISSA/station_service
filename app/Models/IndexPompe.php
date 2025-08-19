@@ -12,6 +12,33 @@ class IndexPompe extends Model
 {
     use HasFactory, HasUuids;
 
+    // Constantes pour la gestion des écarts
+    public const ECART_ACCEPTABLE = 50;
+    public const ECART_MOYEN = 100;
+
+    // Méthode pour la couleur d'écart
+    public function getEcartColor(): string
+    {
+        if ($this->ecart_recette === null) {
+            return 'gray';
+        }
+        $abs = abs($this->ecart_recette);
+        if ($abs <= self::ECART_ACCEPTABLE) {
+            return 'success';
+        }
+        if ($abs <= self::ECART_MOYEN) {
+            return 'warning';
+        }
+        return 'danger';
+    }
+
+    // Relation cuve
+    public function cuve(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Cuve::class);
+    }
+    use HasFactory, HasUuids;
+
     protected $table = 'index_pompes';
 
     protected $fillable = [
@@ -169,36 +196,36 @@ class IndexPompe extends Model
         $this->validateur_id = $validateurId;
         $this->heure_validation = now();
         $this->statut_validation = 'valide';
-        
+
         if (isset($donneesValidation['commentaire'])) {
             $this->commentaire_validation = $donneesValidation['commentaire'];
         }
-        
+
         if (isset($donneesValidation['prix_unitaire_reel'])) {
             $this->prix_unitaire_reel = $donneesValidation['prix_unitaire_reel'];
         }
-        
+
         if (isset($donneesValidation['controle_effectue'])) {
             $this->controle_effectue = $donneesValidation['controle_effectue'];
         }
-        
+
         if (isset($donneesValidation['anomalies'])) {
             $this->anomalies_detectees = $donneesValidation['anomalies'];
         }
-        
+
         if (isset($donneesValidation['ecart_autorise'])) {
             $this->ecart_autorise = $donneesValidation['ecart_autorise'];
         }
-        
+
         if (isset($donneesValidation['justification_ecart'])) {
             $this->justification_ecart = $donneesValidation['justification_ecart'];
         }
-        
+
         // Valider l'écart automatiquement si dans la tolérance
         if ($this->ecart_recette !== null && $this->ecart_autorise !== null) {
             $this->ecart_valide = abs($this->ecart_recette) <= $this->ecart_autorise;
         }
-        
+
         $this->save();
     }
 
@@ -217,7 +244,7 @@ class IndexPompe extends Model
      */
     public function peutEtreValide(): bool
     {
-        return $this->statut === 'termine' && 
+        return $this->statut === 'termine' &&
                $this->statut_validation === 'en_attente' &&
                $this->index_fin !== null &&
                $this->recette_remise !== null;
@@ -231,7 +258,7 @@ class IndexPompe extends Model
         if ($this->ecart_recette === null || $this->ecart_autorise === null) {
             return false;
         }
-        
+
         return abs($this->ecart_recette) <= $this->ecart_autorise;
     }
 

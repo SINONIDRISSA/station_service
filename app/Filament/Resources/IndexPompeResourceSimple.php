@@ -27,9 +27,9 @@ class IndexPompeResourceSimple extends Resource
 {
     protected static ?string $model = IndexPompe::class;
     protected static ?string $navigationIcon = 'heroicon-o-calculator';
-    protected static ?string $navigationLabel = 'Index Pompes';
-    protected static ?string $modelLabel = 'Index Pompe';
-    protected static ?string $pluralModelLabel = 'Index Pompes';
+    protected static ?string $navigationLabel = 'Ventes journalières';
+    protected static ?string $modelLabel = 'Ventes journalières';
+    protected static ?string $pluralModelLabel = 'Ventes journalières';
     protected static ?string $navigationGroup = 'Gestion des Ventes';
     protected static ?int $navigationSort = 1;
 

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\IndexPompeResource\Pages;
 
 use App\Filament\Resources\IndexPompeResource;
+use Illuminate\Support\Facades\DB;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateIndexPompe extends CreateRecord
@@ -16,9 +17,21 @@ class CreateIndexPompe extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        // Calculer les litres vendus si index_fin est fourni
-        if (isset($data['index_fin']) && isset($data['index_debut'])) {
-            $data['litres_vendus'] = $data['index_fin'] - $data['index_debut'];
+        // Validation rapide des données
+        $data['index_debut'] = (float) ($data['index_debut'] ?? 0);
+        $data['index_fin'] = (float) ($data['index_fin'] ?? 0);
+        $data['litres_vendus'] = $data['index_fin'] > $data['index_debut']
+            ? $data['index_fin'] - $data['index_debut']
+            : 0;
+
+        // Optimisation transactionnelle
+            DB::beginTransaction();
+        try {
+            // Ici, tu pourrais ajouter d'autres traitements ou validations
+                DB::commit();
+        } catch (\Exception $e) {
+                DB::rollBack();
+            throw $e;
         }
 
         return $data;

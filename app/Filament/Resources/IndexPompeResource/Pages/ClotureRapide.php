@@ -16,6 +16,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
 class ClotureRapide extends Page
@@ -178,6 +179,7 @@ class ClotureRapide extends Page
     {
         $data = $this->form->getState();
         $servicesTraites = 0;
+        $servicesEnRevision = 0;
 
         foreach ($data as $serviceId => $serviceData) {
             $service = IndexPompe::find($serviceId);
@@ -203,17 +205,49 @@ class ClotureRapide extends Page
                     'ecart_recette' => $ecartRecette,
                     'observations' => $serviceData['observations'] ?? null,
                     'statut' => 'termine',
+
+                    // Nouveaux champs de validation automatique
+                    'heure_validation' => now(),
+                    'validateur_id' => Auth::id(),
+                    'prix_unitaire_reel' => $prixProduit,
+                    'controle_effectue' => true,
+                    'ecart_autorise' => 50.00, // Écart autorisé par défaut
+                    'ecart_valide' => abs($ecartRecette) <= 50.00,
+                    'statut_validation' => abs($ecartRecette) <= 50.00 ? 'valide' : 'en_revision',
                 ]);
+
+                // Si l'écart est dans les tolérances, clôturer définitivement
+                if (abs($ecartRecette) <= 50.00) {
+                    $service->update([
+                        'date_cloture_definitive' => now()
+                    ]);
+                } else {
+                    // Si écart important, ajouter une justification automatique
+                    $service->update([
+                        'justification_ecart' => "Écart de " . number_format($ecartRecette, 0, ',', ' ') . " FCFA détecté - Nécessite révision",
+                        'anomalies_detectees' => "Écart supérieur à la tolérance autorisée de 50 FCFA"
+                    ]);
+                    $servicesEnRevision++;
+                }
 
                 $servicesTraites++;
             }
         }
 
-        Notification::make()
-            ->title('Clôture terminée')
-            ->body("{$servicesTraites} services ont été clôturés avec succès.")
-            ->success()
-            ->send();
+        // Notification différenciée selon les résultats
+        if ($servicesEnRevision > 0) {
+            Notification::make()
+                ->title('Clôture terminée avec alertes')
+                ->body("{$servicesTraites} services clôturés. {$servicesEnRevision} service(s) nécessitent une révision pour écart important.")
+                ->warning()
+                ->send();
+        } else {
+            Notification::make()
+                ->title('Clôture terminée')
+                ->body("{$servicesTraites} services ont été clôturés avec succès. Tous les écarts sont dans les tolérances.")
+                ->success()
+                ->send();
+        }
 
         $this->redirect(IndexPompeResource::getUrl('index'));
     }
